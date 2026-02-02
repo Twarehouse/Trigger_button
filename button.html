@@ -1,0 +1,180 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Robot Trigger</title>
+  <style>
+    body {
+      background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+    }
+    button {
+      font-size: 22px;
+      padding: 18px 36px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #00c853;
+      color: white;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      transition: 0.2s;
+    }
+    button:disabled {
+      background: gray;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 20px;
+      color: white;
+      text-align: center;
+      font-weight: bold;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <button id="triggerButton" onclick="trigger()" disabled>▶ TRIGGER ROBOT</button>
+    <div id="status">Checking ROS status...</div>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const buttonEl = document.getElementById("triggerButton");
+
+    let backendIP = null;
+
+    async function checkStatus() {
+      try {
+        const res = await fetch(`http://${window.location.hostname}:5000/status`);
+        const data = await res.json();
+
+        backendIP = data.backend_ip;
+
+        if (data.ros_connected && data.service_ready) {
+          buttonEl.disabled = false;
+          statusEl.innerText = "🌐 ROS bridge connected\n✅ Service ready. You can trigger the robot.";
+        } else if (!data.ros_connected) {
+          buttonEl.disabled = true;
+          statusEl.innerText = "❌ ROS bridge not connected";
+        } else if (!data.service_ready) {
+          buttonEl.disabled = true;
+          statusEl.innerText = "⏳ Waiting for ROS service...";
+        }
+      } catch (e) {
+        buttonEl.disabled = true;
+        statusEl.innerText = "❌ Backend not reachable";
+      }
+    }
+
+    setInterval(checkStatus, 2000);
+    checkStatus();
+
+    async function trigger() {
+      if (!backendIP) return;
+
+      statusEl.innerText = "🚀 Sending trigger...";
+      buttonEl.disabled = true;
+
+      try {
+        const res = await fetch(`http://${backendIP}:5000/trigger`, { method: "POST" });
+        const data = await res.json();
+
+        if (data.success) {
+          statusEl.innerText = `✅ ${data.message || "Robot Triggered!"}`;
+        } else {
+          statusEl.innerText = `❌ ${data.message || "Trigger failed"}`;
+        }
+      } catch (e) {
+        statusEl.innerText = "❌ Backend not reachable";
+      }
+
+      setTimeout(checkStatus, 1000);
+    }
+  </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Robot Trigger</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .panel {
+            text-align: center;
+        }
+
+        button {
+            font-size: 20px;
+            padding: 16px 32px;
+            border-radius: 10px;
+            border: none;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <button id="btn" onclick="trigger()">🚀 Trigger Robot</button>
+    <div id="status">Idle</div>
+</div>
+
+<script>
+    const statusDiv = document.getElementById('status');
+    const btn = document.getElementById('btn');
+
+    function trigger() {
+        btn.disabled = true;
+        statusDiv.innerText = '⏳ Sending trigger...';
+
+        fetch('http://10.159.179.97:5000/trigger', {
+            method: 'POST'
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                statusDiv.innerText = '✅ ' + data.message;
+            } else {
+                statusDiv.innerText = '❌ ' + data.error;
+            }
+            btn.disabled = false;
+        })
+        .catch(err => {
+            statusDiv.innerText = '❌ Backend error';
+            btn.disabled = false;
+        });
+    }
+</script>
+
+</body>
+</html>
+
